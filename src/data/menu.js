@@ -772,3 +772,33 @@ export const combos = [
         ],
     },
 ]
+
+
+//categorias para navegacao
+
+export const menuCategories = [
+    {
+        id: 'pizzas-35cm',
+        label: 'Pizzas 35cm (8 fatias)',
+        icon: 'pizza',
+        count: pizzas35cm.flavors.length,
+    },
+    {
+        id: 'pizzas-20cm',
+        label: 'Pizzas Doces 20cm (4 fatias)',
+        icon: 'pizza',
+        count: pizzas20cm,flavors.length,
+    }
+    {
+        id: 'combos',
+        label: 'Combos (Mais Vendidos)',
+        icon: 'box',
+        count: combos.length,
+    },
+    {
+        id: 'bebidas',
+        label: 'Bebidas',
+        icon: 'drink',
+        count: bebidas.length,
+    },
+]
