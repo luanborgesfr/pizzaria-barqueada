@@ -348,7 +348,7 @@ export const calzones = [
 
 //lasanha
 
-export const lasanha = [
+export const lasanhas = [
     {
         id: 'lasanha-carne',
         name: 'Lasanha de carne',
@@ -802,3 +802,38 @@ export const menuCategories = [
         count: bebidas.length,
     },
 ]
+
+//funcoes auxiliares
+
+export function getAllProducts() {
+    return [
+        ...pizzas35cm.flavors.map(f => ({ ...f, category: 'pizza-35cm', basePrice: pizzas35cm.basePrice })),
+        ...pizzas20cm.flavors.map(f => ({ ...f, category: 'pizza-20cm', basePrice: pizzas20cm.basePrice })),
+        ...combos,
+        ...sticks,
+        ...calzones,
+        ...lasanhas,
+        ...bebidas,
+    ]
+}
+
+export function getProductsByCategory(category) {
+    const allProducts = getAllProducts()
+    return allProducts.filter(p => p.category === category)
+}
+
+export function getProductsById(id) {
+    const allProducts = getAllProducts()
+    return allProducts.filter(p => p.id === id)
+}
+
+export function calculateLoyaltyPoints(price) {
+    return Math.floor(price)
+}
+
+export function formatPrice(price) {
+    return new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+    }).format(price)
+}
