@@ -787,8 +787,8 @@ export const menuCategories = [
         id: 'pizzas-20cm',
         label: 'Pizzas Doces 20cm (4 fatias)',
         icon: 'pizza',
-        count: pizzas20cm,flavors.length,
-    }
+        count: pizzas20cm.flavors.length,
+    },
     {
         id: 'combos',
         label: 'Combos (Mais Vendidos)',
