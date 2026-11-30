@@ -317,3 +317,58 @@ h6 { font-size: var(--text-lg); }
 
 .btn--lg { padding: var(--space-4) var(--space-8); font-size: var(--text-base); }
 .btn--sm { padding: var(--space-2) var(--space-4); font-size: var(--text-xs); }
+
+.cards {
+    background: var(--color-white);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    transition: all var(--transition-slow);
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl);
+}
+
+[data-theme="dark"] .card {
+    background: var(--color-gray-900);
+    border: 1px solid var(--color-gray-800);
+}
+
+.form-group { margin-bottom: var(--space-5); }
+
+.form-label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+.form-input {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-base);
+    color: var(--color-text);
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+}
+
+.form-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgb(123 30 30 / 0.15);
+    outline: none;
+}
+
+.form-input::placeholder { color: var(--color-gray-400); }
+
+[data-theme="dark"] .form-input {
+    background-color: var(--color-gray-800);
+    border-color: var(--color-gray-700);
+    color: var(--color-white);
+}
+
+[data-theme="dark"] .form-input::placeholder { color: var(--color-gray-500); }
