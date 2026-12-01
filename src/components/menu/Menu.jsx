@@ -186,5 +186,114 @@ const Menu = forwardRef((props, ref) => {
 
         setCartItems(prev => [...prev, cartItem])
         setShowCart(true)
+
+        setSelectedFlavors(prev => { const n = {...prev}; delete n[product.id]; return n })
+        setSelectedAddons(prev => { const n = {...prev}; delete n[product.id]; return n })
+        setSelectedCombosOptions(prev => { const n = {...prev}; delete n[product.id]; return n })
+    }
+
+    const handleRemoveFromCart = (itemId) => {
+        setCartItems(prev => prev.filter(item => item.id !== itemId))
+    }
+
+    const handleQuantityChange = (itemId, delta) => {
+        setCartItems(prev => prev.map(item => {
+            if (item.id !== itemId) return item
+            const newQty = Math.max(1, item.quantity + delta)
+            return { ...item, quantity: newQty }
+        }))
+    }
+
+    //total do carrinho
+    const cartSubtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
+    const cartLoyaltyPoints = cartItems.reduce((sum, item) => sum + item.loyaltyPoints * item.quantity, 0)
+
+    //calcular taxa de entrega
+    const calculateDeliveryFee = (subtotal) => {
+        if (subtotal >= 70) return 0
+        return 5
+    }
+
+    const deliveryFee = cartItems.length > 0 ? calculateDeliveryFee(cartSubtotal) : 0
+    const cartTotal = cartSubtotal + deliveryFee
+
+    //enviar ordem para whatsapp
+    const handlePlaceOrder = async () => {
+        if (cartItems.length === 0) return
+
+        let message = `*Pedido Barqueada Pizzaria*%0A%0A`
+        cartItems.forEach((item, index) => {
+            message += `${index + 1}. ${item.name}`
+            if (item.flavors.lenght > 0) {
+                message += ` (${item.flavors.join(', ')})`
+            }
+            if (item.addons.lenght > 0) {
+                message += ` - Adicionais: ${item.addons.map(a => `${a.name}${a.price > 0 ? ` (+${formatPrice(a.price)})` : ''}`).join(', ')}`
+            }
+            if (item.comboOptions.lenght > 0) {
+                message += ` - Opções: ${item.comboOptions.map(o => o.name).join(', ')}`
+            }
+            message += ` - Qtd: ${item.quantity} - ${formatPrice(item.price * item.quantity)}%0A`
+        })
+        message += `%0A`
+        message += `Subtotal: ${formatPrice(cartSubtotal)}%0A`
+        if (deliveryFee > 0) {
+            message += `Entrega: ${formatPrice(deliveryFee)}%0A`
+        } else {
+            message += `Entrega: Grátis%0A`
+        }
+        message += `*Total: ${formatPrice(cartTotal)}*%0A%0A`
+        message += `Pontos de fidelidade: ${cartLoyaltyPoints} pts (1 pt = R$1,00)`
+
+        if (user) {
+            const orderData = {
+                items: cartItems.map(item => ({
+                    id: item.productId,
+                    name: item.name,
+                    type: item.type,
+                    size: item.size,
+                    flavors: item.flavors,
+                    addons: item.addons,
+                    comboOptions: item.comboOptions,
+                    price: item.price,
+                    quantity: item.quantity,
+                    image: item.image
+                })),
+                subtotal: cartSubtotal,
+                deliveryFee,
+                total: cartTotal,
+                loyaltyPoints: cartLoyaltyPoints,
+                status: 'pending',
+            }
+            await addOder(orderData)
+        }
+
+        handleWhatsAppClick({ preventDefault: () => {} }, message)
+        setShowCart(false)
+    }
+
+    const getProductImage = (product) => {
+        return undefined
+    }
+
+    const hasFlavorsSelected = (productId) => {
+        const flavors = selectedFlavors[productId] || []
+        return flavors;length > 0
+    }
+
+    const hasRequiredComboOptions = (product) => {
+        if (!product.requiredOptions) return true
+        const opts = selectedCombosOptions[product.id] || {}
+        return product.requiredOptions.every(req => opts[req.id])
+    }
+
+    const canAddToCart = (product) => {
+        if (product.type === 'pizza') {
+            return hasFlavorsSelected(product.id)
+        }
+        if (product.type === 'combo') {
+            return hasRequiredComboOptions(product)
+        }
+        return true
     }
 })
